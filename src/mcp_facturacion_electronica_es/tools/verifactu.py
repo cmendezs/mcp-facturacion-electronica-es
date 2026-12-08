@@ -902,16 +902,23 @@ async def es__submit_verifactu_to_aeat(
 
         assert_not_read_only("AEAT_READ_ONLY")
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "es__submit_verifactu_to_aeat"
+        payload = {
+            "environment": aeat_env(),
+            "xml": xml,
+            "nif": nif,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             env_label = aeat_env()
             return ok(
                 gate.pending_response(
-                    action="es__submit_verifactu_to_aeat",
+                    action=action,
                     summary=(
                         f"Submit VERI*FACTU XML to AEAT ({env_label}) for NIF {nif!r}. "
                         "This action reports the invoice to the Tax Agency and cannot be retracted."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
             )
 

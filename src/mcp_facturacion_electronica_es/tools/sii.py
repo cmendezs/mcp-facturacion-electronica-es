@@ -469,17 +469,25 @@ async def es__submit_sii_batch(
 
         assert_not_read_only("AEAT_READ_ONLY")
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "es__submit_sii_batch"
+        payload = {
+            "environment": aeat_env(),
+            "records": records,
+            "record_type": record_type,
+            "fiscal_year": fiscal_year,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             env_label = aeat_env()
             return ok(
                 gate.pending_response(
-                    action="es__submit_sii_batch",
+                    action=action,
                     summary=(
                         f"Submit {len(records)} SII {record_type} record(s) to AEAT "
                         f"({env_label}, ejercicio {fiscal_year}). "
                         "SII records are immediately reported to the Tax Agency."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
             )
 

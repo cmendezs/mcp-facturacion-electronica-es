@@ -41,6 +41,12 @@ mcp-publisher publish
 
 ## Changelog
 
+### [0.11.1] - 2026-12-08
+#### Security
+- A confirmation token now only confirms the tool and the arguments it was issued for. Previously any unexpired token was accepted, so a token issued for one sign, submit or delete tool could execute another one, or the same one with different arguments.
+#### Changed
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.39.0`.
+
 ### [0.11.0] - 2026-11-21
 #### Fixed
 - VeriFactu and Factura-e validation now runs against the full XSDs (W3C XML-DSig schema bundled and resolved locally); `validation_mode` is `xsd`.

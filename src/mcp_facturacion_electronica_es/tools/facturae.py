@@ -527,16 +527,24 @@ async def es__sign_facturae_xades(
 
         assert_not_read_only("AEAT_READ_ONLY")
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "es__sign_facturae_xades"
+        payload = {
+            "xml": xml,
+            "cert_path": cert_path,
+            "signature_policy_id": signature_policy_id,
+            "signature_policy_hash": signature_policy_hash,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             return ok(
                 gate.pending_response(
-                    action="es__sign_facturae_xades",
+                    action=action,
                     summary=(
                         "Apply XAdES-EPES signature to a Facturae XML document using the "
                         "FNMT-RCM PKCS#12 certificate. The signed XML will contain a "
                         "legally binding electronic signature."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
             )
 
@@ -632,17 +640,26 @@ async def es__submit_to_face(
 
         assert_not_read_only("AEAT_READ_ONLY")
         gate = ConfirmationGate.get_default()
-        if not gate.is_confirmed(confirmation_token):
+        action = "es__submit_to_face"
+        payload = {
+            "environment": face_env(),
+            "xml": xml,
+            "administrative_unit": administrative_unit,
+            "accounting_office": accounting_office,
+            "management_body": management_body,
+        }
+        if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
             env_label = face_env()
             return ok(
                 gate.pending_response(
-                    action="es__submit_to_face",
+                    action=action,
                     summary=(
                         f"Submit Facturae XML to FACe ({env_label}) for unit "
                         f"{administrative_unit!r} / office {accounting_office!r}. "
                         "This registers the invoice with the government B2B platform."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
             )
 
@@ -651,7 +668,7 @@ async def es__submit_to_face(
         client = _build_face_client(base_url)
 
         xml_bytes = xml.encode() if isinstance(xml, str) else xml
-        payload = {
+        face_body = {
             "unidadTramitadora": administrative_unit,
             "oficinasContables": accounting_office,
             "organoGestor": management_body,
@@ -659,7 +676,7 @@ async def es__submit_to_face(
         response = await client._request(
             "POST",
             "/facturas",
-            json=payload,
+            json=face_body,
             files={"factura": ("factura.xml", xml_bytes, "application/xml")},
         )
 
