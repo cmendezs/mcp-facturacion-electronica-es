@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.11.2] - 2026-12-31
+
+### Security
+- `es__get_face_invoice_status` validates `invoice_id` before placing it in the FACe API path. A value containing `../`, `?` or `#` could previously redirect the request to another endpoint of the same host.
+
+### Changed
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.43.0`.
+
+---
+
 ## [0.11.1] - 2026-12-08
 
 ### Security

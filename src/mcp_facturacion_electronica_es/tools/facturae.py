@@ -45,6 +45,7 @@ from mcp_einvoicing_core.endpoints import EndpointEnvironment
 from mcp_einvoicing_core.exceptions import EInvoicingError
 from mcp_einvoicing_core.http_client import AuthMode, BaseEInvoicingClient, JWSConfig
 from mcp_einvoicing_core.models import InvoiceDocument
+from mcp_einvoicing_core.path_safety import safe_path_segment
 from mcp_einvoicing_core.signer_client import SignerClient
 from mcp_einvoicing_core.xml_utils import safe_fromstring
 
@@ -701,12 +702,13 @@ async def es__get_face_invoice_status(invoice_id: str) -> dict[str, Any]:
     try:
         if not invoice_id:
             return err("invoice_id is required", "MISSING_PARAM")
+        segment = safe_path_segment(invoice_id, "invoice_id")
 
         env = face_env()
         base_url = FACE_BASE_URLS.resolve(EndpointEnvironment(env))
         client = _build_face_client(base_url)
 
-        response = await client._request("GET", f"/facturas/{invoice_id}")
+        response = await client._request("GET", f"/facturas/{segment}")
         parsed = _parse_face_response(response)
 
         # Map known FACe tramitación status codes (the "codigo" field)
